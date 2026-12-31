@@ -1,0 +1,37 @@
+# Registro de avances · Buscador de streamers
+
+## 2026-12-31 · Claude Code
+
+**Qué entrega la API (docs.kick.com)**
+- `GET /public/v2/livestreams`: canal, viewers, título, etiquetas, idioma, categoría e inicio. Hasta 1000 por página.
+- `GET /public/v1/channels`: descripción del canal. Hasta 50 canales por consulta.
+- `GET /public/v2/categories`: categorías y sus etiquetas.
+- **No entrega** país, historial ni promedio de viewers. El promedio sale de nuestras propias mediciones.
+- `/public/v1/livestreams` está obsoleto desde el 23/06/2026: no usarlo.
+- La documentación no publica un límite de velocidad. Si Kick responde 429 o 5xx, el programa espera y reintenta.
+
+**Hecho**
+- Búsqueda, historial en SQLite, promedio, candidatos, evidencia de país y CSV. Python sin dependencias.
+
+**Prueba real: 10 canales (31/12, 05:21 UTC)**
+- 40 streams en vivo en español en "Slots & Casino". Se guardaron 10, todos entre 112 y 257 viewers.
+- Al repetir la búsqueda enseguida: 0 mediciones nuevas, sin duplicados.
+- 0 candidatos: es lo esperado, hacen falta 3 días.
+- Los 10 quedaron "por confirmar". Al revisar los 40 sin guardarlos, 4 tenían evidencia de México.
+- 35 de 40 canales no tienen descripción y ninguno usaba etiquetas: el país saldrá casi siempre del título.
+
+**Corregido gracias a la prueba real**
+- Buscar por nombre traía videojuegos ("Slots & Daggers", "Casino Simulator"). Ahora se exige la etiqueta `Gambling` de Kick.
+- El idioma se filtra en el programa para incluir variantes como `es-MX`.
+
+**Verificado:** 15 pruebas automáticas (`python -m unittest`) y la prueba real, en Linux.
+
+**Sin probar**
+- Windows, la tarea programada, la lectura de un `.env` con claves reales y la importación en Google Sheets.
+- La regla de 3 días con datos reales: solo se probó con datos simulados.
+- Los términos para desarrolladores de Kick no se revisaron (están en kick.com, no en docs.kick.com).
+
+**Pendiente**
+- Instalarlo en el PC, dejarlo corriendo cada hora y revisar los candidatos después de 3 días.
+
+**Para quien continúe:** el repo es público. No subir `.env`, `datos/` ni nombres de canales.

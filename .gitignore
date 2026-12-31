@@ -1,0 +1,10 @@
+# Claves: nunca se suben
+.env
+.env.*
+!.env.example
+
+# Datos del buscador: el repo es público
+buscador-streamers/datos/
+
+__pycache__/
+*.pyc
