@@ -53,6 +53,12 @@ class Pais(unittest.TestCase):
     def test_lo_directo_gana_a_la_pista(self):
         self.assertEqual(self.caso("Argentino jugando con MXN"), "Argentina probable")
 
+    def test_estar_de_paso_no_es_ser_de_ahi(self):
+        for t in ["EN URUGUAY PASANDO AÑO NUEVOO", "De vacaciones en México", "Slots de viaje por Colombia"]:
+            self.assertEqual(self.caso(t), pais.POR_CONFIRMAR, t)
+        self.assertEqual(self.caso("Streamer mexicano | de viaje en Perú"), "México probable")
+        self.assertEqual(self.caso("Pasando el rato desde México"), "México probable")
+
     def test_varios_paises_no_basta(self):
         lugar, evidencia = pais.clasificar([("descripción", "Código para México, Chile y Perú")])
         self.assertEqual(lugar, pais.POR_CONFIRMAR)

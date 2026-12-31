@@ -56,3 +56,15 @@
 **Resultado:** 1 México probable, 3 México posible y 3 Chile posible. Ninguno escribió Colombia ni Argentina. Solo 2 publicaron su Telegram.
 
 **Pendiente:** completar los seguidores mirando cada perfil, y medir en más horarios para encontrar Colombia y Argentina.
+
+## 2026-12-31 · Claude Code (3): lista ampliada
+
+**Hecho**
+- Medición de 9 rondas, una cada 5 minutos, de 02:29 a 03:10 de Chile. Aparecieron 8 canales nuevos: la lista pasa de 36 a 44. Se entregó en privado.
+- `pais.py`: estar de viaje en un país ya no cuenta como evidencia ("en Uruguay pasando año nuevo").
+
+**Aprendido:** una sola medición engaña. Un canal medido a los 8 minutos de empezar tenía 1 viewer y llegó a 347 en la media hora siguiente. Hay que decidir con varias mediciones.
+
+**Verificado:** 21 pruebas automáticas. Al repasar 243 canales reales con la regla nueva, cambió solo el caso equivocado.
+
+**Pendiente:** completar los seguidores mirando cada perfil y medir en otros horarios. Sigue sin haber evidencia escrita de Colombia ni Argentina.

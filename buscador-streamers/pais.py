@@ -49,6 +49,17 @@ _PISTA_CANAL = {
 _NEGACION = re.compile(r"\b(?:no|excepto|menos|salvo|except)\b[^.!?\n|]{0,30}$", re.I)
 
 
+# "en Uruguay pasando año nuevo", "de vacaciones en México": está de paso, no dice de dónde es.
+_DE_PASO = re.compile(r"\bpasando (?:el |la |las |los )?(?:a[ñn]o nuevo+|fin de a[ñn]o|navidad|fiestas|verano|finde)\b|"
+                      r"\b(?:vacaciones|de viaje|viajando|de visita|visitando)\b", re.I)
+
+
+def _frase(texto, m):
+    """La frase donde aparece el país, cortada en puntos, barras y saltos de línea."""
+    corte = r"[.!?\n|/]"
+    return re.split(corte, texto[:m.start()])[-1] + m.group() + re.split(corte, texto[m.end():])[0]
+
+
 def _buscar(patrones, textos):
     """{país: "origen: «frase»"} con la primera evidencia de cada país."""
     halladas = {}
@@ -57,7 +68,7 @@ def _buscar(patrones, textos):
             if pais in halladas or not texto:
                 continue
             for m in patron.finditer(texto):
-                if not _NEGACION.search(texto[:m.start()]):
+                if not _NEGACION.search(texto[:m.start()]) and not _DE_PASO.search(_frase(texto, m)):
                     trozo = " ".join(texto[max(0, m.start() - 30):m.end() + 30].split())
                     halladas[pais] = f"{origen}: «{trozo}»"
                     break

@@ -43,7 +43,7 @@ El PC debe estar encendido y con tu sesión iniciada. Para quitarlo: `Unregister
 | Sin duplicados | Un canal es una fila, aunque cambie de nombre. Dos búsquedas en el mismo tramo de 10 minutos cuentan una vez |
 | País probable | El streamer lo dice directamente: bandera, país, gentilicio, ciudad clara o prefijo telefónico. Ej.: "Streamer de Ciudad de México" |
 | País posible | Pista débil: moneda ("300K MXN"), casino con versión local ("Stake MX") o nombre del canal terminado en `cl`, `mx`, etc. |
-| País por confirmar | Sin evidencia, o si menciona varios países |
+| País por confirmar | Sin evidencia, si menciona varios países o si solo cuenta que está de viaje ahí |
 | Telegram | Solo si lo publicó en el título o la descripción. Si se repite en varios canales, se avisa: suele ser del casino |
 | Otros contactos | Correos y comandos de su chat (`!ig`, `!wpp`, `!telegram`…) que muestran el contacto al escribirlos |
 
