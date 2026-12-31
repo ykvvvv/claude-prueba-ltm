@@ -41,15 +41,21 @@ El PC debe estar encendido y con tu sesión iniciada. Para quitarlo: `Unregister
 | Día | El día en que **empezó** el stream, hora de Ciudad de México. Cruzar la medianoche no suma dos días |
 | Promedio | Todas las mediciones del canal, redondeado a entero |
 | Sin duplicados | Un canal es una fila, aunque cambie de nombre. Dos búsquedas en el mismo tramo de 10 minutos cuentan una vez |
-| México probable | Solo si el título, la descripción o las etiquetas lo dicen: 🇲🇽, México, mexicano, MX, MXN, +52 o ciudades claras. La columna `evidencia_pais` muestra el texto exacto |
-| Por confirmar | Sin evidencia, o si menciona varios países |
+| País probable | El streamer lo dice directamente: bandera, país, gentilicio, ciudad clara o prefijo telefónico. Ej.: "Streamer de Ciudad de México" |
+| País posible | Pista débil: moneda ("300K MXN"), casino con versión local ("Stake MX") o nombre del canal terminado en `cl`, `mx`, etc. |
+| País por confirmar | Sin evidencia, o si menciona varios países |
+| Telegram | Solo si lo publicó en el título o la descripción. Si se repite en varios canales, se avisa: suele ser del casino |
+| Otros contactos | Correos y comandos de su chat (`!ig`, `!wpp`, `!telegram`…) que muestran el contacto al escribirlos |
 
-"México probable" puede venir de una moneda o de un casino con versión mexicana ("300K MXN", "Stake MX"). Es una pista: lee la evidencia antes de darlo por cierto.
+La moneda sola no prueba el país: en las pruebas apareció un streamer ruso jugando en pesos argentinos. La columna `evidencia_pais` muestra el texto exacto.
+
+**Seguidores:** la API oficial de Kick no los entrega. Hay que mirarlos en el perfil del canal (columna `enlace`).
 
 ## Archivos
 - `buscador.py`: programa principal
 - `kick_api.py`: consultas a Kick
 - `historial.py`: base de datos, promedios, candidatos y CSV
 - `pais.py`: evidencia de país
+- `contactos.py`: Telegram y otros contactos publicados
 - `test_buscador.py`: pruebas sin internet (`py -m unittest`)
 - `datos/`: historial y CSV. No se sube a GitHub. **Haz una copia de `historial.db`:** si se borra, se pierde el historial

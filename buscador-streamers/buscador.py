@@ -10,6 +10,7 @@ import argparse
 import os
 import sqlite3
 import sys
+from collections import Counter
 
 import historial
 import kick_api
@@ -83,8 +84,9 @@ def main(argumentos=None):
               file=sys.stderr)
         return 1
     candidatos = sum(f["estado"] == "candidato" for f in filas)
-    mexico = sum(f["pais"] == historial.pais.MEXICO for f in filas)
-    print(f"Canales en el historial: {len(filas)} | candidatos: {candidatos} | México probable: {mexico}")
+    con_telegram = sum(bool(f["telegram"]) for f in filas)
+    print(f"Canales en el historial: {len(filas)} | candidatos: {candidatos} | con Telegram: {con_telegram}")
+    print("País:", ", ".join(f"{p} {n}" for p, n in Counter(f["pais"] for f in filas).most_common()))
     print(f"CSV: {RUTA_CSV}")
     return 0
 

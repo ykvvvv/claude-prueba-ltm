@@ -35,3 +35,24 @@
 - Instalarlo en el PC, dejarlo corriendo cada hora y revisar los candidatos después de 3 días.
 
 **Para quien continúe:** el repo es público. No subir `.env`, `datos/` ni nombres de canales.
+
+## 2026-12-31 · Claude Code (2): lista para México, Colombia, Argentina y Chile
+
+**Pedido:** streamers de slots de esos 4 países, con 1.000 a 2.000 seguidores, su Telegram si lo publican, viewers y algo distintivo.
+
+**Límite encontrado**
+- **La API oficial no entrega seguidores**: no aparecen en la especificación, en las guías ni en las respuestas reales. El filtro de 1.000 a 2.000 seguidores no se puede automatizar con ella; hay que mirarlo en cada perfil.
+- Lo más cercano es `active_subscribers_count` (suscriptores de pago y regalados) de `/v1/channels`. No es lo mismo.
+- La API tampoco entrega los enlaces de redes del perfil. El Telegram solo aparece si está en el título o la descripción.
+
+**Hecho**
+- `pais.py`: ahora distingue México, Colombia, Argentina y Chile, en tres niveles: probable, posible y por confirmar.
+- La moneda bajó de "probable" a "posible": apareció un streamer ruso jugando en pesos argentinos.
+- `contactos.py`: extrae Telegram, correos y comandos del chat. Avisa si un Telegram se repite en varios canales, porque suele ser del casino.
+- Lista de 36 canales entregada en privado, revisada a mano. No está en el repo.
+
+**Verificado:** 20 pruebas automáticas y una búsqueda completa real (34 streams guardados, sin repetidos).
+
+**Resultado:** 1 México probable, 3 México posible y 3 Chile posible. Ninguno escribió Colombia ni Argentina. Solo 2 publicaron su Telegram.
+
+**Pendiente:** completar los seguidores mirando cada perfil, y medir en más horarios para encontrar Colombia y Argentina.

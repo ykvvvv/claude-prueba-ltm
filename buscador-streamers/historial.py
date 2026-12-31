@@ -2,8 +2,10 @@
 import csv
 import os
 import sqlite3
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
+import contactos
 import pais
 
 VIEWERS_MIN, VIEWERS_MAX, DIAS_MIN = 50, 300, 3
@@ -31,9 +33,9 @@ CREATE TABLE IF NOT EXISTS registros (
 );
 """
 
-COLUMNAS = ["canal", "enlace", "estado", "dias_en_rango", "dias_vistos", "mediciones", "promedio_viewers",
-            "min_viewers", "max_viewers", "ultimos_viewers", "pais", "evidencia_pais", "ultimo_titulo",
-            "descripcion", "primera_fecha", "ultima_fecha"]
+COLUMNAS = ["canal", "enlace", "estado", "pais", "telegram", "otros_contactos", "promedio_viewers",
+            "min_viewers", "max_viewers", "ultimos_viewers", "dias_en_rango", "dias_vistos", "mediciones",
+            "evidencia_pais", "ultimo_titulo", "descripcion", "primera_fecha", "ultima_fecha"]
 
 
 def abrir(ruta):
@@ -96,7 +98,9 @@ def resumen(db):
         textos = [("descripción", c["descripcion"])]
         for r in regs:
             textos += [(f"título {r['dia']}", r["titulo"]), (f"etiquetas {r['dia']}", r["etiquetas"])]
-        lugar, evidencia = pais.clasificar(list(dict.fromkeys(textos)))
+        textos = list(dict.fromkeys(textos))
+        lugar, evidencia = pais.clasificar(textos, c["canal"])
+        escritos = [t for _, t in textos]
         filas.append({
             "canal": c["canal"], "enlace": f"https://kick.com/{c['canal']}",
             "estado": "candidato" if en_rango >= DIAS_MIN else "en seguimiento",
@@ -104,9 +108,15 @@ def resumen(db):
             # Entero: con configuración chilena, Sheets puede leer "12.5" como fecha.
             "promedio_viewers": round(sum(viewers) / len(viewers)),
             "min_viewers": min(viewers), "max_viewers": max(viewers), "ultimos_viewers": viewers[0],
-            "pais": lugar, "evidencia_pais": evidencia, "ultimo_titulo": regs[0]["titulo"],
-            "descripcion": c["descripcion"], "primera_fecha": min(por_dia), "ultima_fecha": max(por_dia),
+            "pais": lugar, "evidencia_pais": evidencia,
+            "telegram": contactos.telegram(escritos), "otros_contactos": contactos.otros(escritos),
+            "ultimo_titulo": regs[0]["titulo"], "descripcion": c["descripcion"], "primera_fecha": min(por_dia), "ultima_fecha": max(por_dia),
         })
+    # Un mismo Telegram en varios canales suele ser del casino y no del streamer.
+    veces = Counter(f["telegram"].lower() for f in filas if f["telegram"])
+    for f in filas:
+        if veces[f["telegram"].lower()] > 1:
+            f["telegram"] += f" (repetido en {veces[f['telegram'].lower()]} canales)"
     filas.sort(key=lambda f: (f["estado"] != "candidato", -f["dias_en_rango"], -f["promedio_viewers"], f["canal"]))
     return filas
 

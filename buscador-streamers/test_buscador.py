@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 import buscador
+import contactos
 import historial
 import kick_api
 import pais
@@ -24,22 +25,52 @@ def stream(viewers=100, id=1, canal="prueba", titulo="Slots", descripcion="", in
 
 
 class Pais(unittest.TestCase):
-    def caso(self, texto):
-        return pais.clasificar([("título", texto)])[0]
+    def caso(self, texto, canal=""):
+        return pais.clasificar([("título", texto)], canal)[0]
 
-    def test_con_evidencia(self):
-        for t in ["Slots 🇲🇽", "Soy mexicano", "Directo desde CDMX", "Bono de 500 MXN", "Casino en México", "WhatsApp +52 55"]:
-            self.assertEqual(self.caso(t), pais.MEXICO, t)
+    def test_probable_si_lo_dice_directamente(self):
+        for esperado, textos in {
+            "México": ["Slots 🇲🇽", "Soy mexicano", "Directo desde CDMX", "Casino en México", "WhatsApp +52 55"],
+            "Colombia": ["Slots 🇨🇴", "colombiano", "Desde Medellín", "+57 300"],
+            "Argentina": ["Timba 🇦🇷", "SLOTS ARGENTINA", "argentino", "Buenos Aires"],
+            "Chile": ["Slots 🇨🇱", "SLOTS CHILE", "chilenos", "saludos desde chile", "+56 9"],
+        }.items():
+            for t in textos:
+                self.assertEqual(self.caso(t), f"{esperado} probable", t)
 
-    def test_sin_evidencia(self):
+    def test_posible_si_es_pista_debil(self):
+        for esperado, t, canal in [("México", "Saldo 300K MXN", ""), ("México", "Max win en STAKE MX", ""),
+                                   ("Argentina", "500K ARS", ""), ("Colombia", "2M COP", ""), ("Chile", "500K CLP", ""),
+                                   ("Chile", "Slots", "chilewin"), ("Chile", "Slots", "pepecl"), ("México", "Slots", "pepe-mx")]:
+            self.assertEqual(self.caso(t, canal), f"{esperado} posible", (t, canal))
+
+    def test_por_confirmar(self):
         for t in ["", "Slots en español", "Bienvenidos raza", "New Mexico slots", "Nuevo México", "Guadalajara",
-                  "No soy de México", "mxrider"]:
+                  "No soy de México", "mxrider", "tacos con chile", "su cop"]:
             self.assertEqual(self.caso(t), pais.POR_CONFIRMAR, t)
+        self.assertEqual(self.caso("500K CLP", "pepe-mx"), pais.POR_CONFIRMAR)
+
+    def test_lo_directo_gana_a_la_pista(self):
+        self.assertEqual(self.caso("Argentino jugando con MXN"), "Argentina probable")
 
     def test_varios_paises_no_basta(self):
         lugar, evidencia = pais.clasificar([("descripción", "Código para México, Chile y Perú")])
         self.assertEqual(lugar, pais.POR_CONFIRMAR)
         self.assertIn("Chile", evidencia)
+
+
+class Contactos(unittest.TestCase):
+    def test_telegram(self):
+        for texto, esperado in [
+            ("Slots | Telegram @Pepe_123", "https://t.me/Pepe_123"), ("🍂 Telegram: @pepe123🍂", "https://t.me/pepe123"),
+            ("TG 👉 @pepe123", "https://t.me/pepe123"), ("https://t.me/pepe123 y t.me/PEPE123", "https://t.me/pepe123"),
+            ("t.me/+AbC-12_x", "https://t.me/+AbC-12_x"), ("!telegram | REDES: @otro123", ""), ("!telegram @otro123", ""),
+            ("telegram pronto", ""), ("chat.me/pepe123", ""), ("ig @pepe123", ""),
+        ]:
+            self.assertEqual(contactos.telegram([texto]), esperado, texto)
+
+    def test_otros(self):
+        self.assertEqual(contactos.otros(["Escribe a pepe@mail.com. !IG !wpp !ig !casino"]), "pepe@mail.com, en su chat: !ig !wpp")
 
 
 class Historial(unittest.TestCase):
@@ -88,6 +119,13 @@ class Historial(unittest.TestCase):
         historial.guardar(self.db, [stream(canal="viejo", descripcion="Hola")], BASE)
         historial.guardar(self.db, [stream(canal="nuevo")], BASE + timedelta(hours=1))
         self.assertEqual((self.fila()["canal"], self.fila()["descripcion"]), ("nuevo", "Hola"))
+
+    def test_avisa_si_el_telegram_se_repite(self):
+        historial.guardar(self.db, [stream(id=i, canal=f"c{i}", titulo=t) for i, t in
+                                    enumerate(["t.me/casinox", "t.me/casinox", "t.me/propio"])], BASE)
+        telegrams = {f["canal"]: f["telegram"] for f in historial.resumen(self.db)}
+        self.assertEqual(telegrams["c0"], "https://t.me/casinox (repetido en 2 canales)")
+        self.assertEqual(telegrams["c2"], "https://t.me/propio")
 
     def test_csv(self):
         historial.guardar(self.db, [stream(titulo="=IMPORTXML(1)", descripcion="uno\ndos, \"tres\" ñ")], BASE)
